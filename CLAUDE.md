@@ -19,3 +19,5 @@ SpeedReader is a free Safari Web Extension that provides Rapid Serial Visual Pre
 - **ROADMAP.md** — future features and enhancements
 - **docs/superpowers/specs/** — design specs
 - **docs/plans/** — implementation plans
+
+@STANDARDS.md
