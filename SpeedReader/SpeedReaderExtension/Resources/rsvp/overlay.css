@@ -9,6 +9,9 @@
 }
 
 :host {
+  /* Stops Safari's Adaptive Dark Mode from recoloring the paper the reader chose. "light only" is right
+     for the dark papers too: it's the documented way to opt out, and every color here is set by hand. */
+  color-scheme: light only;
   --sr-accent: #0891b2;
   --sr-accent-soft: #06b6d4;
   --sr-card-radius: 16px;
