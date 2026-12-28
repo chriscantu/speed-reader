@@ -70,6 +70,15 @@ describe('buildChunks', () => {
       assert.strictEqual(chunks[1].words.length, 2);
     });
 
+    for (const chunkSize of [2, 3]) {
+      it(`breaks chunk of ${chunkSize} after a closing curly quote`, () => {
+        const w = words(['“Done.”', 'Then', 'he', 'left.']);
+        const chunks = buildChunks(w, chunkSize);
+        assert.strictEqual(chunks[0].text, '“Done.”');
+        assert.strictEqual(chunks[1].words[0].text, 'Then');
+      });
+    }
+
     it('produces single-word chunk when sentence is one word', () => {
       const w = words(['Stop.', 'Go.']);
       const chunks = buildChunks(w, 3);

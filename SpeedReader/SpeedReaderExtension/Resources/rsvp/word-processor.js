@@ -1,6 +1,11 @@
+const CLOSING_QUOTES = '"\'»”’';
+
 // Matches sentence-ending punctuation (.!?) optionally followed by one or more
-// bracket groups [x], paren groups (x), or individual closing marks ("'»)}])
-const SENTENCE_END_RE = /[.!?](\[[^\]]*\]|\([^)]*\)|["'»)}\]])*$/;
+// bracket groups [x], paren groups (x), closing quotes, or closing brackets )}]
+const SENTENCE_END_RE = new RegExp(`[.!?](\\[[^\\]]*\\]|\\([^)]*\\)|[${CLOSING_QUOTES})}\\]])*$`);
+
+// Closing brackets are left out on purpose: ";)" is usually a wink, not a pause.
+const CLAUSE_END_RE = new RegExp(`[,:;][${CLOSING_QUOTES}]*$`);
 
 /**
  * Splits raw text into an array of word objects with metadata.
@@ -31,7 +36,7 @@ export function processText(text) {
 /**
  * Calculates display duration for a word based on punctuation.
  * Sentence-ending punctuation (possibly followed by closing brackets/quotes) = 1.5x,
- * comma/colon/semicolon = 1.2x.
+ * comma/colon/semicolon (possibly followed by closing quotes) = 1.2x.
  *
  * @param {string} word - The word text (may include trailing punctuation and closing marks)
  * @param {number} baseDelay - Base delay in ms (derived from WPM)
@@ -44,8 +49,7 @@ export function calculateDelay(word, baseDelay) {
     return Math.round(baseDelay * 1.5);
   }
 
-  const lastChar = word[word.length - 1];
-  if (',:;'.includes(lastChar)) {
+  if (CLAUSE_END_RE.test(word)) {
     return Math.round(baseDelay * 1.2);
   }
 
