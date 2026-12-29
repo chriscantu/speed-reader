@@ -8,7 +8,7 @@
 - [ ] Tap anywhere on word area toggles play/pause
 - [ ] Swipe-friendly: controls have large tap targets
 - [ ] WPM slider works with touch drag
-- [ ] Theme follows system (toggle device dark mode)
+- [ ] Reader keeps the chosen Paper color when the device switches to dark mode
 - [ ] OpenDyslexic font renders correctly
 - [ ] Context preview shows on pause
 - [ ] Close button dismisses overlay
