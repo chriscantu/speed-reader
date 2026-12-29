@@ -1,3 +1,17 @@
+// Fixed locale so the result never depends on the reader's language settings.
+const characterSegmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
+
+/**
+ * Splits text into the characters a reader sees. An emoji, or a letter with a
+ * separate accent, is one character even when it is stored as several code units.
+ *
+ * @param {string} text
+ * @returns {string[]}
+ */
+function splitIntoCharacters(text) {
+  return Array.from(characterSegmenter.segment(text), ({ segment }) => segment);
+}
+
 /**
  * Calculates the optimal recognition point (ORP) index for a word.
  * For short words (1-3 chars), returns 0 (first character).
@@ -5,12 +19,13 @@
  * ignoring trailing punctuation.
  *
  * @param {string} word - The word (may include trailing punctuation)
- * @returns {number} Index of the focus character
+ * @returns {number} Index of the focus character, counted in visible characters
  */
 export function calculateFocusPoint(word) {
   const stripped = word.replace(/[.,!?;:]+$/, '');
-  if (stripped.length <= 3) return 0;
-  return Math.floor(stripped.length * 0.3);
+  const characterCount = splitIntoCharacters(stripped).length;
+  if (characterCount <= 3) return 0;
+  return Math.floor(characterCount * 0.3);
 }
 
 /**
@@ -22,10 +37,11 @@ export function calculateFocusPoint(word) {
  */
 export function splitWordAtFocus(word) {
   if (!word) return { before: '', focus: '', after: '' };
+  const characters = splitIntoCharacters(word);
   const focusIndex = calculateFocusPoint(word);
   return {
-    before: word.slice(0, focusIndex),
-    focus: word[focusIndex],
-    after: word.slice(focusIndex + 1),
+    before: characters.slice(0, focusIndex).join(''),
+    focus: characters[focusIndex],
+    after: characters.slice(focusIndex + 1).join(''),
   };
 }
