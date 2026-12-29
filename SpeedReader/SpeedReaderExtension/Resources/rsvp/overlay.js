@@ -1,5 +1,5 @@
 import { RSVPStateMachine } from './state-machine.js';
-import { FONT_SIZE_DEFAULT, FONT_SIZE_STEP, ALIGNMENT_DEFAULT, PAPER_DEFAULT, clampWpm, clampFontSize, validateAlignment, validatePaper } from './settings-defaults.js';
+import { FONT_SIZE_DEFAULT, FONT_SIZE_STEP, ALIGNMENT_DEFAULT, PAPER_DEFAULT, clampWpm, clampFontSize, validateAlignment, validatePaper, MIN_FITTED_WIDTH_PX } from './settings-defaults.js';
 import { save, restore, clear } from './reading-position.js';
 
 export class RSVPOverlay {
@@ -154,14 +154,20 @@ export class RSVPOverlay {
     if (!viewport) return;
 
     this._boundViewportHandler = (event) => {
+      // Zoomed in further than this, the controls would be clipped. Empty values hand placement
+      // back to the stylesheet, where the reader keeps its size and can be panned.
+      const fits = viewport.width >= MIN_FITTED_WIDTH_PX;
+      const px = (value) => (fits ? value + 'px' : '');
       Object.assign(this.elements.backdrop.style, {
-        left: viewport.offsetLeft + 'px',
-        top: viewport.offsetTop + 'px',
-        width: viewport.width + 'px',
-        height: viewport.height + 'px',
-        right: 'auto',
-        bottom: 'auto',
+        left: px(viewport.offsetLeft),
+        top: px(viewport.offsetTop),
+        width: px(viewport.width),
+        height: px(viewport.height),
+        right: fits ? 'auto' : '',
+        bottom: fits ? 'auto' : '',
       });
+      // The stylesheet caps the card at 100vw, which follows the wide page rather than the backdrop.
+      this.elements.card.style.maxWidth = fits ? 'calc(100% - 32px)' : '';
       // A new width can change how far a long word must shrink to fit.
       if (event?.type === 'resize') this._scaleWordToFit();
     };
@@ -526,6 +532,7 @@ export class RSVPOverlay {
     // Card
     const card = document.createElement('div');
     card.className = 'sr-card';
+    this.elements.card = card;
 
     // Header
     const header = document.createElement('div');

@@ -53,6 +53,7 @@ describe('reader placement', () => {
     assert.deepStrictEqual(boxOf({ style }), { left: '0px', top: '0px', width: '792px', height: '1397px' });
     // Without these, a right-to-left page would ignore `left`.
     assert.deepStrictEqual([style.right, style.bottom], ['auto', 'auto']);
+    assert.strictEqual(reader.elements.card.style.maxWidth, 'calc(100% - 32px)');
   });
 
   for (const type of ['resize', 'scroll']) {
@@ -64,6 +65,36 @@ describe('reader placement', () => {
       });
     });
   }
+
+  // Zoomed far in, the visible area is narrower than the controls, so fitting inside it would clip them.
+  it('goes back to the stylesheet placement, which can be panned, when zoomed far in', () => {
+    Object.assign(viewport, { width: 279 });
+    viewport.dispatchEvent(new Event('resize'));
+    const { style } = reader.elements.backdrop;
+    assert.deepStrictEqual(boxOf({ style }), { left: '', top: '', width: '', height: '' });
+    assert.deepStrictEqual([style.right, style.bottom], ['', '']);
+    assert.strictEqual(reader.elements.card.style.maxWidth, '');
+  });
+
+  it('shrinks a long word again when the visible area gets narrower', () => {
+    const { wordArea, wordContainer } = reader.elements;
+    wordArea.clientWidth = 300;
+    wordContainer.scrollWidth = 400;
+    viewport.width = 390;
+    viewport.dispatchEvent(new Event('resize'));
+    assert.strictEqual(wordContainer.style.transform, 'scale(0.75)');
+  });
+
+  it('still opens and closes where the browser has no visual viewport', async () => {
+    reader.close();
+    globalThis.window = {};
+    await reader.open('One two three.', 'Title');
+    assert.deepStrictEqual(boxOf(reader.elements.backdrop), {
+      left: undefined, top: undefined, width: undefined, height: undefined,
+    });
+    reader.close();
+    assert.strictEqual(reader.host, null);
+  });
 
   it('stops following the visible area once closed', () => {
     const { backdrop } = reader.elements;
