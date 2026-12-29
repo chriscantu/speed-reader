@@ -20,8 +20,8 @@ extension ReaderPaper {
     var previewColors: (background: Color, text: Color) {
         switch self {
         case .white:
-            return (Color(red: 1.0,   green: 1.0,   blue: 1.0),
-                    Color(red: 0.2,   green: 0.2,   blue: 0.2))
+            return (Color(red: 1.0, green: 1.0, blue: 1.0),
+                    Color(red: 0.2, green: 0.2, blue: 0.2))
         case .cream:
             return (Color(red: 0.992, green: 0.965, blue: 0.890),
                     Color(red: 0.361, green: 0.290, blue: 0.165))
@@ -29,7 +29,7 @@ extension ReaderPaper {
             return (Color(red: 0.165, green: 0.165, blue: 0.165),
                     Color(red: 0.867, green: 0.867, blue: 0.867))
         case .black:
-            return (Color(red: 0.0,   green: 0.0,   blue: 0.0),
+            return (Color(red: 0.0, green: 0.0, blue: 0.0),
                     Color(red: 0.878, green: 0.878, blue: 0.878))
         }
     }
