@@ -15,11 +15,12 @@
   --sr-accent: #0891b2;
   --sr-accent-soft: #06b6d4;
   --sr-card-radius: 16px;
+  --sr-card-padding: 24px;
   --sr-font-family: -apple-system, system-ui, 'Helvetica Neue', sans-serif;
   --sr-word-size: 42px;
   /* Fixed height to prevent layout shift during RSVP playback.
      Sized to fit max font (96px * 1.6 line-height + padding).
-     Mobile override in @media (max-width: 480px) below. */
+     Mobile override in the phone @media rule below. */
   --sr-word-area-height: 176px;
 }
 
@@ -111,9 +112,13 @@
 .sr-card {
   background: var(--sr-bg);
   border-radius: var(--sr-card-radius);
-  padding: 24px;
+  padding: var(--sr-card-padding);
   width: 520px;
   max-width: calc(100vw - 32px);
+  /* A phone in landscape is shorter than the card, so the card scrolls instead of being cut off. */
+  max-height: calc(100% - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   box-shadow: var(--sr-shadow);
   user-select: none;
   -webkit-user-select: none;
@@ -123,7 +128,15 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  /* Keeps the ✕ in view while the card scrolls. The header covers the card's top and side
+     padding, so the content scrolling behind it doesn't show around its edges. Sticky offsets
+     start inside the card's padding, so the negative top moves the header to the card's edge. */
+  position: sticky;
+  top: calc(-1 * var(--sr-card-padding));
+  z-index: 1;
+  background: var(--sr-bg);
+  margin: calc(-1 * var(--sr-card-padding)) calc(-1 * var(--sr-card-padding)) 0;
+  padding: var(--sr-card-padding) var(--sr-card-padding) 16px;
 }
 
 .sr-title {
@@ -470,15 +483,12 @@
   opacity: 1;
 }
 
-@media (max-width: 480px) {
+/* Phones: narrow in portrait, short in landscape. */
+@media (max-width: 480px), (max-height: 480px) {
   :host {
     /* Smaller word area on mobile — fits fonts up to ~60px comfortably. */
     --sr-word-area-height: 102px;
-  }
-
-  .sr-card {
-    width: calc(100vw - 24px);
-    padding: 16px;
+    --sr-card-padding: 16px;
   }
 
   .sr-btn-play {

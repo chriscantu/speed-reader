@@ -35,4 +35,20 @@ describe('overlay.css', () => {
       }
     });
   }
+
+  // Without these, a phone in landscape cuts off the top of the reader, including the close button.
+  it('scrolls a reader taller than the screen and keeps the close button in view', () => {
+    const ruleBody = (selector) => css.match(new RegExp(`(?:^|\\})\\s*\\${selector}\\s*\\{([^}]*)\\}`))[1];
+    assert.match(ruleBody('.sr-card'), /max-height:\s*calc\(100% - 32px\);/);
+    assert.match(ruleBody('.sr-card'), /max-width:\s*calc\(100vw - 32px\);/);
+    assert.match(ruleBody('.sr-card'), /padding:\s*var\(--sr-card-padding\);/);
+    assert.match(ruleBody('.sr-card'), /overflow-y:\s*auto;/);
+    assert.match(ruleBody('.sr-header'), /position:\s*sticky;/);
+    // Sticky offsets start inside the card's padding, so 0 would push the header down over the word.
+    assert.match(ruleBody('.sr-header'), /top:\s*calc\(-1 \* var\(--sr-card-padding\)\);/);
+  });
+
+  it('uses the compact phone layout in landscape too, so the play button is visible without scrolling', () => {
+    assert.match(css, /@media \(max-width: 480px\), \(max-height: 480px\) \{/);
+  });
 });
