@@ -40,7 +40,7 @@ describe('overlay.css', () => {
   it('scrolls a reader taller than the screen and keeps the close button in view', () => {
     const ruleBody = (selector) => css.match(new RegExp(`(?:^|\\})\\s*\\${selector}\\s*\\{([^}]*)\\}`))[1];
     assert.match(ruleBody('.sr-card'), /max-height:\s*calc\(100% - 32px\);/);
-    assert.match(ruleBody('.sr-card'), /max-width:\s*calc\(100vw - 32px\);/);
+    assert.match(ruleBody('.sr-card'), /max-width:\s*calc\(100% - 32px\);/);
     assert.match(ruleBody('.sr-card'), /padding:\s*var\(--sr-card-padding\);/);
     assert.match(ruleBody('.sr-card'), /overflow-y:\s*auto;/);
     assert.match(ruleBody('.sr-header'), /position:\s*sticky;/);

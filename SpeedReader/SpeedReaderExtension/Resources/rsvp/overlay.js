@@ -17,6 +17,7 @@ export class RSVPOverlay {
     this.shadow = null;
     this.elements = {};
     this._boundKeyHandler = null;
+    this._boundViewportHandler = null;
     this._scrubFromIndex = undefined;
     this._autoSaveTimerId = null;
     this._url = '';
@@ -59,6 +60,7 @@ export class RSVPOverlay {
 
     this._createDOM();
     this._bindEvents();
+    this._followVisibleArea();
     this._renderWord();
     this._updateProgress();
     this._maybeShowTip();
@@ -144,7 +146,39 @@ export class RSVPOverlay {
     }
   }
 
+  // `position: fixed` covers the whole page layout, which is bigger than the screen when a page is
+  // wider than a narrow iPad window. The visual viewport is the part the reader can actually see.
+  _followVisibleArea() {
+    const viewport = window.visualViewport;
+    // Without the API, the stylesheet's `inset: 0` still places the reader.
+    if (!viewport) return;
+
+    this._boundViewportHandler = (event) => {
+      Object.assign(this.elements.backdrop.style, {
+        left: viewport.offsetLeft + 'px',
+        top: viewport.offsetTop + 'px',
+        width: viewport.width + 'px',
+        height: viewport.height + 'px',
+        right: 'auto',
+        bottom: 'auto',
+      });
+      // A new width can change how far a long word must shrink to fit.
+      if (event?.type === 'resize') this._scaleWordToFit();
+    };
+    this._boundViewportHandler();
+    viewport.addEventListener('resize', this._boundViewportHandler);
+    viewport.addEventListener('scroll', this._boundViewportHandler);
+  }
+
+  _unfollowVisibleArea() {
+    if (!this._boundViewportHandler) return;
+    window.visualViewport.removeEventListener('resize', this._boundViewportHandler);
+    window.visualViewport.removeEventListener('scroll', this._boundViewportHandler);
+    this._boundViewportHandler = null;
+  }
+
   close() {
+    this._unfollowVisibleArea();
     this._stopAutoSave();
     this.pause();
     if (this.host && this.host.parentNode) {
