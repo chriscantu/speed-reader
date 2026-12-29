@@ -20,8 +20,8 @@ describe('overlay.css', () => {
   function sizesOf(selector, side) {
     return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
       .filter(([, ruleSelector]) => ruleSelector.trim() === selector)
-      .flatMap(([, , body]) => [...body.matchAll(new RegExp(`(?:^|[\\s;])(?:min-)?${side}:\\s*(\\d+)px;`, 'g'))])
-      .map(([, px]) => Number(px));
+      .flatMap(([, , body]) => [...body.matchAll(new RegExp(`(?:^|[\\s;])(?:min-)?${side}:\\s*([^;]+);`, 'g'))])
+      .map(([, size]) => size);
   }
 
   for (const selector of BUTTONS) {
@@ -29,7 +29,9 @@ describe('overlay.css', () => {
       for (const side of ['width', 'height']) {
         const sizes = sizesOf(selector, side);
         assert.ok(sizes.length > 0, `${selector} sets no ${side}`);
-        assert.ok(sizes.every((px) => px >= MIN_TOUCH_PX), `${selector} ${side} is ${sizes.join(', ')}px`);
+        // Only plain px values can be compared here, so any other unit fails instead of being skipped.
+        const isBigEnough = (size) => /^\d+px$/.test(size) && parseInt(size, 10) >= MIN_TOUCH_PX;
+        assert.ok(sizes.every(isBigEnough), `${selector} ${side} is ${sizes.join(', ')}`);
       }
     });
   }
