@@ -260,6 +260,8 @@
 
 .sr-tip-dismiss {
   flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
   padding: 4px 12px;
   border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 6px;
@@ -291,6 +293,8 @@
   font-size: 22px;
   color: var(--sr-text-muted);
   cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
   padding: 8px;
   line-height: 1;
 }
@@ -386,8 +390,8 @@
   border-radius: 5px;
   color: var(--sr-text-muted);
   font-size: 13px;
-  width: 26px;
-  height: 26px;
+  width: 44px;
+  height: 44px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -498,8 +502,6 @@
   }
 
   .sr-font-size-btn {
-    width: 36px;
-    height: 36px;
     font-size: 16px;
     border-radius: 6px;
   }
