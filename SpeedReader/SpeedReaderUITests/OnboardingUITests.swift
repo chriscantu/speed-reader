@@ -1,5 +1,17 @@
 import XCTest
 
+private extension XCUIElement {
+    /// Clicks on macOS and taps on iOS.
+    /// On macOS, `tap()` sends a touch event, not a mouse click, and the app doesn't react to it on macOS 27.3.
+    func tapOrClick() {
+        #if os(macOS)
+        click()
+        #else
+        tap()
+        #endif
+    }
+}
+
 final class OnboardingUITests: XCTestCase {
     private var app = XCUIApplication()
 
@@ -78,7 +90,7 @@ final class OnboardingUITests: XCTestCase {
     func testPhase1DoneTransitionsToWalkthroughThenDismisses() {
         let doneButton = app.buttons["Done \u{2014} show me how to use it"]
         XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
-        doneButton.tap()
+        doneButton.tapOrClick()
 
         // After tapping, Phase 2 walkthrough should appear with a Skip button
         let skipButton = app.buttons["Skip"]
@@ -88,7 +100,7 @@ final class OnboardingUITests: XCTestCase {
         )
 
         // Skip the walkthrough to dismiss
-        skipButton.tap()
+        skipButton.tapOrClick()
 
         // Settings view should now be visible
         let settingsTitle = app.staticTexts["Reading Speed"]
@@ -104,7 +116,7 @@ final class OnboardingUITests: XCTestCase {
         // Transition to Phase 2
         let doneButton = app.buttons["Done \u{2014} show me how to use it"]
         XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
-        doneButton.tap()
+        doneButton.tapOrClick()
 
         // Step 1: Open Safari
         let step1Title = app.staticTexts["Open Safari"]
@@ -116,7 +128,7 @@ final class OnboardingUITests: XCTestCase {
         // Advance to step 2
         let nextButton = app.buttons["Next"]
         XCTAssertTrue(nextButton.waitForExistence(timeout: 5))
-        nextButton.tap()
+        nextButton.tapOrClick()
 
         #if os(macOS)
         // Step 2 macOS: toolbar diagram
@@ -135,7 +147,7 @@ final class OnboardingUITests: XCTestCase {
         #endif
 
         // Advance to step 3
-        nextButton.tap()
+        nextButton.tapOrClick()
 
         #if os(macOS)
         let step3Title = app.staticTexts["Click SpeedReader"]
@@ -148,7 +160,7 @@ final class OnboardingUITests: XCTestCase {
         )
 
         // Advance to step 4
-        nextButton.tap()
+        nextButton.tapOrClick()
 
         #if os(macOS)
         let step4Title = app.staticTexts["Start reading!"]
@@ -163,7 +175,7 @@ final class OnboardingUITests: XCTestCase {
         // Final button should say "Got it"
         let gotItButton = app.buttons["Got it"]
         XCTAssertTrue(gotItButton.exists, "Final step should show 'Got it' button")
-        gotItButton.tap()
+        gotItButton.tapOrClick()
 
         // Settings view should now be visible
         let settingsTitle = app.staticTexts["Reading Speed"]
@@ -177,12 +189,12 @@ final class OnboardingUITests: XCTestCase {
         // Transition to Phase 2
         let doneButton = app.buttons["Done \u{2014} show me how to use it"]
         XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
-        doneButton.tap()
+        doneButton.tapOrClick()
 
         // Skip should be visible
         let skipButton = app.buttons["Skip"]
         XCTAssertTrue(skipButton.waitForExistence(timeout: 5))
-        skipButton.tap()
+        skipButton.tapOrClick()
 
         // Settings view should be visible
         let settingsTitle = app.staticTexts["Reading Speed"]
@@ -197,12 +209,12 @@ final class OnboardingUITests: XCTestCase {
         // Transition to Phase 2
         let doneButton = app.buttons["Done \u{2014} show me how to use it"]
         XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
-        doneButton.tap()
+        doneButton.tapOrClick()
 
         // Advance to step 2
         let nextButton = app.buttons["Next"]
         XCTAssertTrue(nextButton.waitForExistence(timeout: 5))
-        nextButton.tap()
+        nextButton.tapOrClick()
 
         // Back button should appear on step 2
         let backButton = app.buttons["Back"]
@@ -210,7 +222,7 @@ final class OnboardingUITests: XCTestCase {
             backButton.waitForExistence(timeout: 5),
             "Back button should appear on step 2+"
         )
-        backButton.tap()
+        backButton.tapOrClick()
 
         // Should return to step 1
         let step1Title = app.staticTexts["Open Safari"]
@@ -234,7 +246,7 @@ final class OnboardingUITests: XCTestCase {
             howToUseButton.waitForExistence(timeout: 5),
             "How to Use button should be in Settings"
         )
-        howToUseButton.tap()
+        howToUseButton.tapOrClick()
 
         // Walkthrough should appear as a replay
         let skipButton = completedApp.buttons["Skip"]
@@ -244,7 +256,7 @@ final class OnboardingUITests: XCTestCase {
         )
 
         // Dismiss the replay
-        skipButton.tap()
+        skipButton.tapOrClick()
 
         // Settings should be visible again
         let settingsTitle = completedApp.staticTexts["Reading Speed"]
