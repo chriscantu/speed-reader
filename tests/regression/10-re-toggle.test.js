@@ -1,7 +1,7 @@
 // tests/regression/10-re-toggle.test.js
 import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { setupTestPage, ensureOverlayClosed, queryState, toggle, clickOverlay, waitFor, execJS } from './helpers.js';
+import { setupTestPage, ensureOverlayClosed, ensurePaused, queryState, toggle, clickOverlay, waitFor, execJS } from './helpers.js';
 
 describe('Re-toggle Cycle', () => {
   before(async () => {
@@ -10,15 +10,19 @@ describe('Re-toggle Cycle', () => {
     execJS("window.getSelection().removeAllRanges()");
   });
 
-  it('open, play, close, re-open works cleanly', async () => {
+  it('open, play, pause, close, re-open resumes at the same word', async () => {
     // Open
     toggle();
     await waitFor(async () => (await queryState()).overlayOpen === true, { timeout: 8000 });
 
-    // Play briefly
+    const { currentIndex: indexOnOpen } = await queryState();
+
+    // Play until at least one word has passed, then pause so the position holds still
     clickOverlay('.sr-btn-play');
-    await waitFor(async () => (await queryState()).isPlaying === true, { timeout: 3000 });
-    await new Promise(r => setTimeout(r, 500));
+    await waitFor(async () => (await queryState()).currentIndex > indexOnOpen, { timeout: 3000 });
+    await ensurePaused();
+    const { currentIndex: indexBeforeClose } = await queryState();
+    assert.ok(indexBeforeClose > 0, `Expected a position past the first word, got: ${indexBeforeClose}`);
 
     // Close
     clickOverlay('.sr-close');
@@ -30,7 +34,7 @@ describe('Re-toggle Cycle', () => {
 
     const state = await queryState();
     assert.strictEqual(state.overlayOpen, true);
-    assert.strictEqual(state.currentIndex, 0, 'Expected currentIndex to reset to 0 on re-open');
+    assert.strictEqual(state.currentIndex, indexBeforeClose, 'Expected re-open to resume where reading stopped');
     assert.ok(state.wordText.length > 0, 'Expected a word after re-open');
     assert.ok(state.wordCount > 0, 'Expected positive word count after re-open');
   });

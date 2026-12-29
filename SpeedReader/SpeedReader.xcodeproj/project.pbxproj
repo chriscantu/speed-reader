@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		02E2FE312F7F7065007CB358 /* SpeedReaderExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 02E2FE192F7F7065007CB358 /* SpeedReaderExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		697D9278EF21F9EE41CFA1CC /* SettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60576CF8DFF855A5FBC03458 /* SettingsTests.swift */; };
+		FF0000000000000000000004 /* SettingsTests+Paper.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0000000000000000000011 /* SettingsTests+Paper.swift */; };
 		EE0000000000000000000001 /* OnboardingPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE0000000000000000000010 /* OnboardingPhase.swift */; };
 		EE0000000000000000000002 /* OnboardingPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE0000000000000000000010 /* OnboardingPhase.swift */; };
 		EE0000000000000000000003 /* OnboardingPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE0000000000000000000010 /* OnboardingPhase.swift */; };
@@ -89,6 +90,7 @@
 		4DFBFC19ACD7105EA7C06AF3 /* word-processor.js */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.javascript; path = "word-processor.js"; sourceTree = "<group>"; };
 		57270C891B5A8607F4D7800E /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
 		60576CF8DFF855A5FBC03458 /* SettingsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsTests.swift; sourceTree = "<group>"; };
+		FF0000000000000000000011 /* SettingsTests+Paper.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "SettingsTests+Paper.swift"; sourceTree = "<group>"; };
 		CC0000000000000000000010 /* OnboardingUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OnboardingUITests.swift; sourceTree = "<group>"; };
 		CC0000000000000000000099 /* SpeedReaderUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SpeedReaderUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		64C4F798A63CCC4C2CF9EFAE /* toolbar-icon-19.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; path = "toolbar-icon-19.png"; sourceTree = "<group>"; };
@@ -255,6 +257,7 @@
 			isa = PBXGroup;
 			children = (
 				60576CF8DFF855A5FBC03458 /* SettingsTests.swift */,
+				FF0000000000000000000011 /* SettingsTests+Paper.swift */,
 				EE0000000000000000000020 /* OnboardingPhaseTests.swift */,
 				FF0000000000000000000010 /* OnboardingCoordinatorTests.swift */,
 			);
@@ -522,6 +525,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				697D9278EF21F9EE41CFA1CC /* SettingsTests.swift in Sources */,
+				FF0000000000000000000004 /* SettingsTests+Paper.swift in Sources */,
 				AA0000000000000000000001 /* Settings.swift in Sources */,
 				AA0000000000000000000002 /* SettingsKeys.swift in Sources */,
 				EE0000000000000000000003 /* OnboardingPhase.swift in Sources */,
