@@ -48,6 +48,11 @@ describe('overlay.css', () => {
     assert.match(ruleBody('.sr-header'), /top:\s*calc\(-1 \* var\(--sr-card-padding\)\);/);
   });
 
+  // A fitted backdrop is narrower than a wide page, which 100vw follows.
+  it('keeps a fitted reader card inside the backdrop rather than the page', () => {
+    assert.match(css, /\.sr-backdrop\[data-fitted\] \.sr-card \{\s*max-width:\s*calc\(100% - 32px\);\s*\}/);
+  });
+
   it('uses the compact phone layout in landscape too, so the play button is visible without scrolling', () => {
     assert.match(css, /@media \(max-width: 480px\), \(max-height: 480px\) \{/);
   });

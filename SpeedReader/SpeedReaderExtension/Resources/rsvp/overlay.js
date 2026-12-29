@@ -166,8 +166,7 @@ export class RSVPOverlay {
         right: fits ? 'auto' : '',
         bottom: fits ? 'auto' : '',
       });
-      // The stylesheet caps the card at 100vw, which follows the wide page rather than the backdrop.
-      this.elements.card.style.maxWidth = fits ? 'calc(100% - 32px)' : '';
+      this.elements.backdrop.toggleAttribute('data-fitted', fits);
       // A new width can change how far a long word must shrink to fit.
       if (event?.type === 'resize') this._scaleWordToFit();
     };
@@ -532,7 +531,6 @@ export class RSVPOverlay {
     // Card
     const card = document.createElement('div');
     card.className = 'sr-card';
-    this.elements.card = card;
 
     // Header
     const header = document.createElement('div');

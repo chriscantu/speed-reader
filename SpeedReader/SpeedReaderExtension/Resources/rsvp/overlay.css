@@ -124,6 +124,12 @@
   -webkit-user-select: none;
 }
 
+/* Set by overlay.js while the backdrop covers only the visible area. 100vw above follows the page,
+   which can be wider than that. */
+.sr-backdrop[data-fitted] .sr-card {
+  max-width: calc(100% - 32px);
+}
+
 .sr-header {
   display: flex;
   justify-content: space-between;

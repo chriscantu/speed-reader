@@ -9,8 +9,10 @@ function fakeElement() {
     style: {},
     clientWidth: 0,
     scrollWidth: 0,
-    setAttribute() {},
-    removeAttribute() {},
+    attributes: new Set(),
+    setAttribute(name) { element.attributes.add(name); },
+    removeAttribute(name) { element.attributes.delete(name); },
+    toggleAttribute(name, on) { element[on ? 'setAttribute' : 'removeAttribute'](name); },
     appendChild(child) { child.parentNode = element; },
     removeChild(child) { child.parentNode = null; },
     attachShadow: fakeElement,
@@ -53,7 +55,7 @@ describe('reader placement', () => {
     assert.deepStrictEqual(boxOf({ style }), { left: '0px', top: '0px', width: '792px', height: '1397px' });
     // Without these, a right-to-left page would ignore `left`.
     assert.deepStrictEqual([style.right, style.bottom], ['auto', 'auto']);
-    assert.strictEqual(reader.elements.card.style.maxWidth, 'calc(100% - 32px)');
+    assert.ok(reader.elements.backdrop.attributes.has('data-fitted'));
   });
 
   for (const type of ['resize', 'scroll']) {
@@ -73,7 +75,17 @@ describe('reader placement', () => {
     const { style } = reader.elements.backdrop;
     assert.deepStrictEqual(boxOf({ style }), { left: '', top: '', width: '', height: '' });
     assert.deepStrictEqual([style.right, style.bottom], ['', '']);
-    assert.strictEqual(reader.elements.card.style.maxWidth, '');
+    assert.ok(!reader.elements.backdrop.attributes.has('data-fitted'));
+  });
+
+  it('fits the visible area again after zooming back out', () => {
+    for (const width of [279, 280]) {
+      viewport.width = width;
+      viewport.dispatchEvent(new Event('resize'));
+    }
+    const { backdrop } = reader.elements;
+    assert.deepStrictEqual(boxOf(backdrop), { left: '0px', top: '0px', width: '280px', height: '1397px' });
+    assert.ok(backdrop.attributes.has('data-fitted'));
   });
 
   it('shrinks a long word again when the visible area gets narrower', () => {
