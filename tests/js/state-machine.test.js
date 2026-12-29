@@ -222,6 +222,13 @@ describe('RSVPStateMachine', () => {
       assert.strictEqual(sm.isPlaying, false);
     });
 
+    it('jumps to the sentence after a closing curly quote', () => {
+      const sm = new RSVPStateMachine();
+      sm.init('“I am done.” Then he left. She stayed.');
+      sm.nextSentence();
+      assert.strictEqual(sm.currentIndex, 3); // "Then"
+    });
+
     it('stays put at last sentence', () => {
       const sm = new RSVPStateMachine();
       sm.init('First sentence. Second sentence.');

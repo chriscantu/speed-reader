@@ -87,6 +87,20 @@ describe('processText', () => {
     const sentenceStarts = result.filter(w => w.sentenceStart).map(w => w.text);
     assert.deepStrictEqual(sentenceStarts, ['retention.[10]"', 'The']);
   });
+
+  for (const word of ['done.”', 'done.’', 'done?”', 'done!”', 'done.’”']) {
+    it(`starts a new sentence after ${word}`, () => {
+      const result = processText(`I am ${word} Then he left.`);
+      const sentenceStarts = result.filter(w => w.sentenceStart).map(w => w.text);
+      assert.deepStrictEqual(sentenceStarts, ['I', 'Then']);
+    });
+  }
+
+  it('does not start a new sentence after a comma inside closing quotes', () => {
+    const result = processText('He said “hello,” and left.');
+    const sentenceStarts = result.filter(w => w.sentenceStart).map(w => w.text);
+    assert.deepStrictEqual(sentenceStarts, ['He']);
+  });
 });
 
 describe('calculateDelay', () => {
@@ -164,6 +178,29 @@ describe('calculateDelay', () => {
 
   it('returns base delay for bare brackets without punctuation', () => {
     assert.strictEqual(calculateDelay('[10]', baseDelay), baseDelay);
+  });
+
+  for (const word of ['done.”', 'done.’', 'done?”', 'done!”', 'done.’”', 'done.”[10]']) {
+    it(`returns 1.5x delay for sentence end inside closing quotes: ${word}`, () => {
+      assert.strictEqual(calculateDelay(word, baseDelay), Math.round(baseDelay * 1.5));
+    });
+  }
+
+  for (const word of ['hello,"', "hello,'", 'hello,”', 'hello,’', 'hello,»', 'hello,’”', 'hello:”', 'hello;”']) {
+    it(`returns 1.2x delay for comma, colon or semicolon inside closing quotes: ${word}`, () => {
+      assert.strictEqual(calculateDelay(word, baseDelay), Math.round(baseDelay * 1.2));
+    });
+  }
+
+  for (const word of ['hello”', 'hello’', 'don’t', 'dogs’', '1,000”']) {
+    it(`returns base delay for quotes without punctuation before them: ${word}`, () => {
+      assert.strictEqual(calculateDelay(word, baseDelay), baseDelay);
+    });
+  }
+
+  // Only quotes may follow the comma, colon or semicolon: ";)" is usually a wink.
+  it('returns base delay for a semicolon followed by a closing paren', () => {
+    assert.strictEqual(calculateDelay('hello;)', baseDelay), baseDelay);
   });
 });
 
