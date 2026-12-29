@@ -55,7 +55,7 @@ ios-speed-reader/
 │
 ├── tests/
 │   ├── js/                             # Unit tests (JS/TS, Bun test runner)
-│   └── regression/                     # Regression tests (Bun test runner)
+│   └── regression/                     # Regression tests (Node test runner)
 │
 ├── docs/
 │   ├── superpowers/
