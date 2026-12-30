@@ -8,6 +8,9 @@ export class RSVPStateMachine {
     this.words = [];
     this.chunks = [];
     this.chunkIndex = 0;
+    // tick() moves chunkIndex on as soon as a flash is shown, so the flash still on screen is
+    // tracked separately. null means the screen shows chunkIndex, as it does after navigating.
+    this.flashedChunkIndex = null;
     this.chunkSize = CHUNK_SIZE_DEFAULT;
     this.isPlaying = false;
     this.wpm = WPM_DEFAULT;
@@ -19,6 +22,7 @@ export class RSVPStateMachine {
     this.chunkSize = clampChunkSize(settings.chunkSize ?? CHUNK_SIZE_DEFAULT);
     this.chunks = buildChunks(this.words, this.chunkSize);
     this.chunkIndex = 0;
+    this.flashedChunkIndex = null;
     this.isPlaying = false;
     this.wpm = clampWpm(settings.wpm ?? WPM_DEFAULT);
     this.punctuationPause = settings.punctuationPause ?? true;
@@ -60,6 +64,7 @@ export class RSVPStateMachine {
       delay = calculateDelay(lastWord, delay);
     }
 
+    this.flashedChunkIndex = this.chunkIndex;
     this.chunkIndex++;
 
     if (this.chunkIndex >= this.chunks.length) {
@@ -72,6 +77,7 @@ export class RSVPStateMachine {
 
   prevSentence() {
     this.pause();
+    this.flashedChunkIndex = null;
     let i = this.chunkIndex - 1;
     while (i > 0) {
       if (this.chunks[i].words[0].sentenceStart) break;
@@ -82,6 +88,7 @@ export class RSVPStateMachine {
 
   nextSentence() {
     this.pause();
+    this.flashedChunkIndex = null;
     let i = this.chunkIndex + 1;
     while (i < this.chunks.length) {
       if (this.chunks[i].words[0].sentenceStart) break;
@@ -96,6 +103,7 @@ export class RSVPStateMachine {
   seekTo(index) {
     this.pause();
     if (!Number.isInteger(index)) return;
+    this.flashedChunkIndex = null;
     if (this.words.length === 0) {
       this.chunkIndex = 0;
       return;
@@ -167,12 +175,14 @@ export class RSVPStateMachine {
     return { percent, current, total };
   }
 
+  // Describes the sentence around the flash on screen.
   contextSentence() {
-    if (this.chunkIndex >= this.chunks.length) {
+    const chunkIndex = this.flashedChunkIndex ?? this.chunkIndex;
+    if (chunkIndex >= this.chunks.length) {
       return { words: [], highlightIndex: -1 };
     }
 
-    const chunk = this.chunks[this.chunkIndex];
+    const chunk = this.chunks[chunkIndex];
     const wordIndex = chunk.startIndex;
 
     let sentenceStart = wordIndex;
