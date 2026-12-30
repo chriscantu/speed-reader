@@ -131,8 +131,7 @@ final class OnboardingUITests: XCTestCase {
         for step in steps {
             let description = staticText(startingWith: step.description)
             XCTAssertTrue(description.waitForExistence(timeout: 5), step.description)
-            app.swipeUp()
-
+            // No swipe: nothing on screen tells a new reader to scroll for the description
             let button = app.buttons[step.button]
             XCTAssertGreaterThan(description.frame.height, 0, step.description)
             XCTAssertLessThanOrEqual(description.frame.maxY, button.frame.minY, step.description)
