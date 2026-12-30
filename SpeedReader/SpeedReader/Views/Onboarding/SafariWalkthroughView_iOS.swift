@@ -59,8 +59,7 @@ struct SafariWalkthroughViewIOS: View {
     // MARK: - Steps
 
     private var step1: some View {
-        VStack(spacing: 24) {
-            Spacer()
+        stepPage {
             Image(systemName: "safari")
                 .font(.system(size: 56))
                 .foregroundStyle(Color.accentColor)
@@ -70,13 +69,11 @@ struct SafariWalkthroughViewIOS: View {
                 .font(.subheadline).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
-            Spacer()
         }
     }
 
     private var step2: some View {
-        VStack(spacing: 24) {
-            Spacer()
+        stepPage {
             SafariAddressBar()
                 .padding(.horizontal, 32)
             Text("Tap the puzzle piece")
@@ -85,13 +82,11 @@ struct SafariWalkthroughViewIOS: View {
                 .font(.subheadline).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
-            Spacer()
         }
     }
 
     private var step3: some View {
-        VStack(spacing: 24) {
-            Spacer()
+        stepPage {
             ExtensionMenu()
                 .padding(.horizontal, 40)
             Text("Tap SpeedReader")
@@ -100,13 +95,11 @@ struct SafariWalkthroughViewIOS: View {
                 .font(.subheadline).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
-            Spacer()
         }
     }
 
     private var step4: some View {
-        VStack(spacing: 24) {
-            Spacer()
+        stepPage {
             RSVPOverlayPreview(showKeyboardHints: false)
                 .padding(.horizontal, 32)
             Text("You're reading!")
@@ -115,7 +108,15 @@ struct SafariWalkthroughViewIOS: View {
                 .font(.subheadline).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
-            Spacer()
+        }
+    }
+
+    private func stepPage(@ViewBuilder content: () -> some View) -> some View {
+        ScrollWhenTooTall {
+            VStack(spacing: 24) {
+                content()
+            }
+            .padding(.vertical, 16)
         }
     }
 }

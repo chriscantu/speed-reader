@@ -20,6 +20,7 @@ ios-speed-reader/
 │   │   │       ├── EnableExtensionView_macOS.swift   # Phase 1: enable extension (macOS)
 │   │   │       ├── SafariWalkthroughView_iOS.swift   # Phase 2: usage walkthrough (iOS)
 │   │   │       ├── SafariWalkthroughView_macOS.swift # Phase 2: usage walkthrough (macOS)
+│   │   │       ├── ScrollWhenTooTall.swift           # Scrolls a guide screen that does not fit (iOS)
 │   │   │       └── StylizedDiagrams/                 # Visual aids for walkthrough
 │   │   │           ├── SafariAddressBar.swift         # iOS Safari address bar
 │   │   │           ├── SafariToolbar.swift             # macOS Safari toolbar
