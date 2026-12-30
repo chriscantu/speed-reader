@@ -31,6 +31,10 @@ final class OnboardingUITests: XCTestCase {
     }
     #endif
 
+    private var doneButton: XCUIElement {
+        app.buttons["Done \u{2014} show me how to use it"]
+    }
+
     // MARK: - Onboarding content
 
     func testOnboardingSheetAppears() {
@@ -139,10 +143,6 @@ final class OnboardingUITests: XCTestCase {
         }
     }
 
-    private var doneButton: XCUIElement {
-        app.buttons["Done \u{2014} show me how to use it"]
-    }
-
     private func staticText(startingWith prefix: String) -> XCUIElement {
         app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
     }
@@ -152,7 +152,6 @@ final class OnboardingUITests: XCTestCase {
     // MARK: - Onboarding flow
 
     func testPhase1DoneTransitionsToWalkthroughThenDismisses() {
-        let doneButton = app.buttons["Done \u{2014} show me how to use it"]
         XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
         doneButton.tapOrClick()
 
@@ -178,7 +177,6 @@ final class OnboardingUITests: XCTestCase {
 
     func testWalkthroughShowsAllFourSteps() {
         // Transition to Phase 2
-        let doneButton = app.buttons["Done \u{2014} show me how to use it"]
         XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
         doneButton.tapOrClick()
 
@@ -251,7 +249,6 @@ final class OnboardingUITests: XCTestCase {
 
     func testWalkthroughSkipButtonDismisses() {
         // Transition to Phase 2
-        let doneButton = app.buttons["Done \u{2014} show me how to use it"]
         XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
         doneButton.tapOrClick()
 
@@ -271,7 +268,6 @@ final class OnboardingUITests: XCTestCase {
     #if os(macOS)
     func testWalkthroughBackButtonNavigatesBackward() {
         // Transition to Phase 2
-        let doneButton = app.buttons["Done \u{2014} show me how to use it"]
         XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
         doneButton.tapOrClick()
 
