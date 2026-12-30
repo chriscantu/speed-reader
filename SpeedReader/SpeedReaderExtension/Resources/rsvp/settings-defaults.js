@@ -55,6 +55,3 @@ export function clampChunkSize(value) {
   if (typeof value !== 'number' || isNaN(value)) return CHUNK_SIZE_DEFAULT;
   return Math.max(CHUNK_SIZE_MIN, Math.min(CHUNK_SIZE_MAX, Math.round(value)));
 }
-
-// Narrowest visible width, in CSS px, that the reader fits itself into. Its controls need about 250.
-export const MIN_FITTED_WIDTH_PX = 280;

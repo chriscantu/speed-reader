@@ -1,6 +1,9 @@
 import { RSVPStateMachine } from './state-machine.js';
-import { FONT_SIZE_DEFAULT, FONT_SIZE_STEP, ALIGNMENT_DEFAULT, PAPER_DEFAULT, clampWpm, clampFontSize, validateAlignment, validatePaper, MIN_FITTED_WIDTH_PX } from './settings-defaults.js';
+import { FONT_SIZE_DEFAULT, FONT_SIZE_STEP, ALIGNMENT_DEFAULT, PAPER_DEFAULT, clampWpm, clampFontSize, validateAlignment, validatePaper } from './settings-defaults.js';
 import { save, restore, clear } from './reading-position.js';
+
+// Narrowest visible width, in CSS px, that the reader fits itself into. Its controls need about 250.
+const MIN_FITTED_WIDTH_PX = 280;
 
 export class RSVPOverlay {
   constructor() {
