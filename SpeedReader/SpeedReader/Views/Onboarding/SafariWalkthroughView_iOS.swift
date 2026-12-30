@@ -8,8 +8,12 @@ struct SafariWalkthroughViewIOS: View {
 
     @State private var currentStep = 0
     @Environment(OnboardingCoordinator.self) private var coordinator: OnboardingCoordinator?
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     private let totalSteps = 4
+
+    /// iPhone in landscape, where normal spacing pushes each step's description below the fold.
+    private var isShort: Bool { verticalSizeClass == .compact }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -27,7 +31,7 @@ struct SafariWalkthroughViewIOS: View {
                     .foregroundStyle(.secondary)
             }
             .padding(.horizontal, 24)
-            .padding(.top, 16)
+            .padding(.top, isShort ? 8 : 16)
 
             TabView(selection: $currentStep) {
                 step1.tag(0)
@@ -52,7 +56,7 @@ struct SafariWalkthroughViewIOS: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .padding(.horizontal, 24)
-            .padding(.bottom, 32)
+            .padding(.bottom, isShort ? 8 : 32)
         }
     }
 
@@ -113,10 +117,10 @@ struct SafariWalkthroughViewIOS: View {
 
     private func stepPage(@ViewBuilder content: () -> some View) -> some View {
         ScrollWhenTooTall {
-            VStack(spacing: 24) {
+            VStack(spacing: isShort ? 8 : 24) {
                 content()
             }
-            .padding(.vertical, 16)
+            .padding(.vertical, isShort ? 0 : 16)
         }
     }
 }
