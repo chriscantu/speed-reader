@@ -242,6 +242,10 @@ final class OnboardingUITests: XCTestCase {
 
         // Tap "How to Use in Safari" button
         let howToUseButton = completedApp.buttons["How to Use in Safari"]
+        XCTAssertTrue(completedApp.staticTexts["Reading Speed"].waitForExistence(timeout: 5))
+        #if os(iOS)
+        scrollDown(completedApp, toReveal: howToUseButton)
+        #endif
         XCTAssertTrue(
             howToUseButton.waitForExistence(timeout: 5),
             "How to Use button should be in Settings"
@@ -258,13 +262,21 @@ final class OnboardingUITests: XCTestCase {
         // Dismiss the replay
         skipButton.tapOrClick()
 
-        // Settings should be visible again
-        let settingsTitle = completedApp.staticTexts["Reading Speed"]
-        XCTAssertTrue(
-            settingsTitle.waitForExistence(timeout: 5),
-            "Settings should reappear after dismissing replay"
-        )
+        // Settings should be usable again: the button is only tappable once the sheet has gone
+        let isTappable = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: howToUseButton)
+        wait(for: [isTappable], timeout: 5)
     }
+
+    #if os(iOS)
+    /// Settings is a lazy list, so on a short screen a row near the bottom doesn't exist until scrolled to.
+    private func scrollDown(_ app: XCUIApplication, toReveal element: XCUIElement) {
+        var swipesLeft = 5
+        while !element.exists && swipesLeft > 0 {
+            app.swipeUp()
+            swipesLeft -= 1
+        }
+    }
+    #endif
 
     // MARK: - Completed state
 
