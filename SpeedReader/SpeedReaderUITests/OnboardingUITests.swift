@@ -19,7 +19,20 @@ final class OnboardingUITests: XCTestCase {
         continueAfterFailure = false
         // Override the onboarding phase so tests start in Phase 1
         app.launchArguments += ["-sr_onboardingPhase", "enableExtension"]
+        #if os(iOS)
+        XCUIDevice.shared.orientation = .portrait
+        #endif
         app.launch()
+    }
+
+    #if os(iOS)
+    override func tearDownWithError() throws {
+        XCUIDevice.shared.orientation = .portrait
+    }
+    #endif
+
+    private var doneButton: XCUIElement {
+        app.buttons["Done \u{2014} show me how to use it"]
     }
 
     // MARK: - Onboarding content
@@ -83,12 +96,62 @@ final class OnboardingUITests: XCTestCase {
         )
     }
 
+    // MARK: - Layout
+    // Truncated or off-screen text keeps its full accessibility label, so these tests check geometry.
+
+    func testIOSLongTextWrapsInsteadOfTruncating() {
+        XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
+        let oneLineHeight = doneButton.frame.height
+
+        let intro = staticText(startingWith: "Speed read any web page")
+        XCTAssertGreaterThan(intro.frame.height, oneLineHeight * 1.5, "Intro should wrap, not truncate")
+        // The helper uses a smaller font and has a line break, so two of its lines exceed one body line
+        let helper = staticText(startingWith: "This opens SpeedReader settings")
+        XCTAssertGreaterThan(helper.frame.height, oneLineHeight, "Helper should show both of its lines")
+    }
+
+    func testIOSDoneButtonIsReachableInLandscape() {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
+
+        app.swipeUp()
+
+        XCTAssertTrue(doneButton.isHittable, "Done should be on screen after scrolling")
+    }
+
+    func testIOSWalkthroughTextIsNotHiddenInLandscape() {
+        // Leave Phase 1 in portrait so this test only measures the walkthrough
+        XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
+        doneButton.tap()
+        XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 5))
+        XCUIDevice.shared.orientation = .landscapeLeft
+
+        let steps = [
+            (description: "Navigate to any article", button: "Next"),
+            (description: "It's in the address bar", button: "Next"),
+            (description: "Look for the red icon", button: "Next"),
+            (description: "Tap anywhere to pause. Use", button: "Got it"),
+        ]
+        for step in steps {
+            let description = staticText(startingWith: step.description)
+            XCTAssertTrue(description.waitForExistence(timeout: 5), step.description)
+            // No swipe: nothing on screen tells a new reader to scroll for the description
+            let button = app.buttons[step.button]
+            XCTAssertGreaterThan(description.frame.height, 0, step.description)
+            XCTAssertLessThanOrEqual(description.frame.maxY, button.frame.minY, step.description)
+            button.tap()
+        }
+    }
+
+    private func staticText(startingWith prefix: String) -> XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
+    }
+
     #endif
 
     // MARK: - Onboarding flow
 
     func testPhase1DoneTransitionsToWalkthroughThenDismisses() {
-        let doneButton = app.buttons["Done \u{2014} show me how to use it"]
         XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
         doneButton.tapOrClick()
 
@@ -114,7 +177,6 @@ final class OnboardingUITests: XCTestCase {
 
     func testWalkthroughShowsAllFourSteps() {
         // Transition to Phase 2
-        let doneButton = app.buttons["Done \u{2014} show me how to use it"]
         XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
         doneButton.tapOrClick()
 
@@ -187,7 +249,6 @@ final class OnboardingUITests: XCTestCase {
 
     func testWalkthroughSkipButtonDismisses() {
         // Transition to Phase 2
-        let doneButton = app.buttons["Done \u{2014} show me how to use it"]
         XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
         doneButton.tapOrClick()
 
@@ -207,7 +268,6 @@ final class OnboardingUITests: XCTestCase {
     #if os(macOS)
     func testWalkthroughBackButtonNavigatesBackward() {
         // Transition to Phase 2
-        let doneButton = app.buttons["Done \u{2014} show me how to use it"]
         XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
         doneButton.tapOrClick()
 
@@ -243,6 +303,13 @@ final class OnboardingUITests: XCTestCase {
         // Tap "How to Use in Safari" button
         let howToUseButton = completedApp.buttons["How to Use in Safari"]
         XCTAssertTrue(
+            completedApp.staticTexts["Reading Speed"].waitForExistence(timeout: 5),
+            "Settings should be visible before scrolling"
+        )
+        #if os(iOS)
+        scrollDown(completedApp, toReveal: howToUseButton)
+        #endif
+        XCTAssertTrue(
             howToUseButton.waitForExistence(timeout: 5),
             "How to Use button should be in Settings"
         )
@@ -258,13 +325,21 @@ final class OnboardingUITests: XCTestCase {
         // Dismiss the replay
         skipButton.tapOrClick()
 
-        // Settings should be visible again
-        let settingsTitle = completedApp.staticTexts["Reading Speed"]
-        XCTAssertTrue(
-            settingsTitle.waitForExistence(timeout: 5),
-            "Settings should reappear after dismissing replay"
-        )
+        // Settings should be usable again: the button is only tappable once the sheet has gone
+        let isTappable = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: howToUseButton)
+        wait(for: [isTappable], timeout: 5)
     }
+
+    #if os(iOS)
+    /// Settings is a lazy list, so on a short screen a row near the bottom doesn't exist until scrolled to.
+    private func scrollDown(_ app: XCUIApplication, toReveal element: XCUIElement) {
+        var swipesLeft = 5
+        while !element.exists && swipesLeft > 0 {
+            app.swipeUp()
+            swipesLeft -= 1
+        }
+    }
+    #endif
 
     // MARK: - Completed state
 
