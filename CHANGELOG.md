@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.2.0 (2026-12-30)
+## v1.3.0 (2026-12-30)
 
 - Replace the Light and Dark themes with four paper backgrounds: White, Cream, Slate and Black
 - Highlight the word on screen, not the next one, when you pause

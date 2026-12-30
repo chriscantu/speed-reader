@@ -32,7 +32,7 @@ Tap the SpeedReader icon in Safari's toolbar. The article text is extracted auto
 
 No accounts. No subscriptions. No tracking. Free and open source.
 
-## What's New (1.2.0)
+## What's New (1.3.0)
 
 ### iPhone and iPad
 
