@@ -242,7 +242,10 @@ final class OnboardingUITests: XCTestCase {
 
         // Tap "How to Use in Safari" button
         let howToUseButton = completedApp.buttons["How to Use in Safari"]
-        XCTAssertTrue(completedApp.staticTexts["Reading Speed"].waitForExistence(timeout: 5))
+        XCTAssertTrue(
+            completedApp.staticTexts["Reading Speed"].waitForExistence(timeout: 5),
+            "Settings should be visible before scrolling"
+        )
         #if os(iOS)
         scrollDown(completedApp, toReveal: howToUseButton)
         #endif
