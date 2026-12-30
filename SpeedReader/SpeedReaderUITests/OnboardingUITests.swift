@@ -96,7 +96,6 @@ final class OnboardingUITests: XCTestCase {
     // Truncated or off-screen text keeps its full accessibility label, so these tests check geometry.
 
     func testIOSLongTextWrapsInsteadOfTruncating() {
-        let doneButton = app.buttons["Done \u{2014} show me how to use it"]
         XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
         let oneLineHeight = doneButton.frame.height
 
@@ -109,7 +108,6 @@ final class OnboardingUITests: XCTestCase {
 
     func testIOSDoneButtonIsReachableInLandscape() {
         XCUIDevice.shared.orientation = .landscapeLeft
-        let doneButton = app.buttons["Done \u{2014} show me how to use it"]
         XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
 
         app.swipeUp()
@@ -119,7 +117,6 @@ final class OnboardingUITests: XCTestCase {
 
     func testIOSWalkthroughTextIsNotHiddenInLandscape() {
         // Leave Phase 1 in portrait so this test only measures the walkthrough
-        let doneButton = app.buttons["Done \u{2014} show me how to use it"]
         XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
         doneButton.tap()
         XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 5))
@@ -141,6 +138,10 @@ final class OnboardingUITests: XCTestCase {
             XCTAssertLessThanOrEqual(description.frame.maxY, button.frame.minY, step.description)
             button.tap()
         }
+    }
+
+    private var doneButton: XCUIElement {
+        app.buttons["Done \u{2014} show me how to use it"]
     }
 
     private func staticText(startingWith prefix: String) -> XCUIElement {
