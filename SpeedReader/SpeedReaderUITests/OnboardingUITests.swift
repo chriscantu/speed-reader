@@ -19,8 +19,17 @@ final class OnboardingUITests: XCTestCase {
         continueAfterFailure = false
         // Override the onboarding phase so tests start in Phase 1
         app.launchArguments += ["-sr_onboardingPhase", "enableExtension"]
+        #if os(iOS)
+        XCUIDevice.shared.orientation = .portrait
+        #endif
         app.launch()
     }
+
+    #if os(iOS)
+    override func tearDownWithError() throws {
+        XCUIDevice.shared.orientation = .portrait
+    }
+    #endif
 
     // MARK: - Onboarding content
 
@@ -81,6 +90,61 @@ final class OnboardingUITests: XCTestCase {
             settingsNavBar.waitForExistence(timeout: 5),
             "Settings app should open after tapping 'Open Settings App'"
         )
+    }
+
+    // MARK: - Layout
+    // Truncated or off-screen text keeps its full accessibility label, so these tests check geometry.
+
+    func testIOSLongTextWrapsInsteadOfTruncating() {
+        let doneButton = app.buttons["Done \u{2014} show me how to use it"]
+        XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
+        let oneLineHeight = doneButton.frame.height
+
+        let intro = staticText(startingWith: "Speed read any web page")
+        XCTAssertGreaterThan(intro.frame.height, oneLineHeight * 1.5, "Intro should wrap, not truncate")
+        // The helper uses a smaller font and has a line break, so two of its lines exceed one body line
+        let helper = staticText(startingWith: "This opens SpeedReader settings")
+        XCTAssertGreaterThan(helper.frame.height, oneLineHeight, "Helper should show both of its lines")
+    }
+
+    func testIOSDoneButtonIsReachableInLandscape() {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let doneButton = app.buttons["Done \u{2014} show me how to use it"]
+        XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
+
+        app.swipeUp()
+
+        XCTAssertTrue(doneButton.isHittable, "Done should be on screen after scrolling")
+    }
+
+    func testIOSWalkthroughTextIsNotHiddenInLandscape() {
+        // Leave Phase 1 in portrait so this test only measures the walkthrough
+        let doneButton = app.buttons["Done \u{2014} show me how to use it"]
+        XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
+        doneButton.tap()
+        XCTAssertTrue(app.buttons["Skip"].waitForExistence(timeout: 5))
+        XCUIDevice.shared.orientation = .landscapeLeft
+
+        let steps = [
+            (description: "Navigate to any article", button: "Next"),
+            (description: "It's in the address bar", button: "Next"),
+            (description: "Look for the red icon", button: "Next"),
+            (description: "Tap anywhere to pause. Use", button: "Got it"),
+        ]
+        for step in steps {
+            let description = staticText(startingWith: step.description)
+            XCTAssertTrue(description.waitForExistence(timeout: 5), step.description)
+            app.swipeUp()
+
+            let button = app.buttons[step.button]
+            XCTAssertGreaterThan(description.frame.height, 0, step.description)
+            XCTAssertLessThanOrEqual(description.frame.maxY, button.frame.minY, step.description)
+            button.tap()
+        }
+    }
+
+    private func staticText(startingWith prefix: String) -> XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
     }
 
     #endif
