@@ -32,6 +32,35 @@ Tap the SpeedReader icon in Safari's toolbar. The article text is extracted auto
 
 No accounts. No subscriptions. No tracking. Free and open source.
 
+## What's New (1.2.0)
+
+### iPhone and iPad
+
+```
+New paper backgrounds: choose White, Cream, Slate or Black for comfortable reading. They replace the Light and Dark themes.
+
+Also in this update:
+• Pausing now highlights the word you're reading, not the next one
+• The first-run guide shows all its text on iPhone and iPad
+• The reader fits better on iPhone in landscape, in narrow iPad windows and on wide pages
+• Buttons, including Close, are easier to tap
+• Emoji and accented letters stay whole when highlighted
+• Better pauses after punctuation inside closing quotes
+```
+
+### Mac
+
+```
+New paper backgrounds: choose White, Cream, Slate or Black for comfortable reading. They replace the Light and Dark themes.
+
+Also in this update:
+• Pausing now highlights the word you're reading, not the next one
+• The reader fits better on wide pages
+• Buttons, including Close, are easier to click
+• Emoji and accented letters stay whole when highlighted
+• Better pauses after punctuation inside closing quotes
+```
+
 ## Keywords
 
 ```
