@@ -17,7 +17,7 @@ struct EnableExtensionViewIOS: View {
 
     var body: some View {
         ScrollWhenTooTall {
-            VStack(spacing: 24) {
+            VStack(spacing: 16) {
                 Image(systemName: "book.pages")
                     .font(.system(size: 64))
                     .foregroundStyle(Color.accentColor)
@@ -58,7 +58,7 @@ struct EnableExtensionViewIOS: View {
                 }
                 .foregroundStyle(.secondary)
             }
-            .padding(.vertical, 24)
+            .padding(.vertical, 16)
         }
         .alert("Unable to Open Settings", isPresented: Binding(
             get: { settingsErrorMessage != nil },
