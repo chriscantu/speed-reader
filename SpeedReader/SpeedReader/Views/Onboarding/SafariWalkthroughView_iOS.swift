@@ -8,8 +8,12 @@ struct SafariWalkthroughViewIOS: View {
 
     @State private var currentStep = 0
     @Environment(OnboardingCoordinator.self) private var coordinator: OnboardingCoordinator?
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     private let totalSteps = 4
+
+    /// iPhone in landscape, where normal spacing pushes each step's description below the fold.
+    private var isShort: Bool { verticalSizeClass == .compact }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -27,7 +31,7 @@ struct SafariWalkthroughViewIOS: View {
                     .foregroundStyle(.secondary)
             }
             .padding(.horizontal, 24)
-            .padding(.top, 16)
+            .padding(.top, isShort ? 8 : 16)
 
             TabView(selection: $currentStep) {
                 step1.tag(0)
@@ -52,15 +56,14 @@ struct SafariWalkthroughViewIOS: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .padding(.horizontal, 24)
-            .padding(.bottom, 32)
+            .padding(.bottom, isShort ? 8 : 32)
         }
     }
 
     // MARK: - Steps
 
     private var step1: some View {
-        VStack(spacing: 24) {
-            Spacer()
+        stepPage {
             Image(systemName: "safari")
                 .font(.system(size: 56))
                 .foregroundStyle(Color.accentColor)
@@ -70,13 +73,11 @@ struct SafariWalkthroughViewIOS: View {
                 .font(.subheadline).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
-            Spacer()
         }
     }
 
     private var step2: some View {
-        VStack(spacing: 24) {
-            Spacer()
+        stepPage {
             SafariAddressBar()
                 .padding(.horizontal, 32)
             Text("Tap the puzzle piece")
@@ -85,13 +86,11 @@ struct SafariWalkthroughViewIOS: View {
                 .font(.subheadline).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
-            Spacer()
         }
     }
 
     private var step3: some View {
-        VStack(spacing: 24) {
-            Spacer()
+        stepPage {
             ExtensionMenu()
                 .padding(.horizontal, 40)
             Text("Tap SpeedReader")
@@ -100,13 +99,11 @@ struct SafariWalkthroughViewIOS: View {
                 .font(.subheadline).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
-            Spacer()
         }
     }
 
     private var step4: some View {
-        VStack(spacing: 24) {
-            Spacer()
+        stepPage {
             RSVPOverlayPreview(showKeyboardHints: false)
                 .padding(.horizontal, 32)
             Text("You're reading!")
@@ -115,7 +112,15 @@ struct SafariWalkthroughViewIOS: View {
                 .font(.subheadline).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
-            Spacer()
+        }
+    }
+
+    private func stepPage(@ViewBuilder content: () -> some View) -> some View {
+        ScrollWhenTooTall {
+            VStack(spacing: isShort ? 8 : 24) {
+                content()
+            }
+            .padding(.vertical, isShort ? 0 : 16)
         }
     }
 }

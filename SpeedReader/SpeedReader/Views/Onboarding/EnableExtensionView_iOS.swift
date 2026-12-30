@@ -16,50 +16,49 @@ struct EnableExtensionViewIOS: View {
     ]
 
     var body: some View {
-        VStack(spacing: 32) {
-            Spacer()
+        ScrollWhenTooTall {
+            VStack(spacing: 16) {
+                Image(systemName: "book.pages")
+                    .font(.system(size: 64))
+                    .foregroundStyle(Color.accentColor)
 
-            Image(systemName: "book.pages")
-                .font(.system(size: 64))
-                .foregroundStyle(Color.accentColor)
+                Text("SpeedReader")
+                    .font(.largeTitle)
+                    .fontWeight(.bold)
 
-            Text("SpeedReader")
-                .font(.largeTitle)
-                .fontWeight(.bold)
+                Text("Speed read any web page with Rapid Serial Visual Presentation")
+                    .font(.title3)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
 
-            Text("Speed read any web page with Rapid Serial Visual Presentation")
-                .font(.title3)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 32)
-
-            VStack(alignment: .leading, spacing: 16) {
-                ForEach(Array(instructions.enumerated()), id: \.offset) { index, text in
-                    instructionRow(number: index + 1, text: text)
+                VStack(alignment: .leading, spacing: 16) {
+                    ForEach(Array(instructions.enumerated()), id: \.offset) { index, text in
+                        instructionRow(number: index + 1, text: text)
+                    }
                 }
-            }
-            .padding(24)
-            .background(.quaternary)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .padding(.horizontal, 24)
+                .padding(24)
+                .background(.quaternary)
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .padding(.horizontal, 24)
 
-            Button("Open Settings App") {
-                openSettings()
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
+                Button("Open Settings App") {
+                    openSettings()
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
 
-            Text("This opens SpeedReader settings \u{2014} tap \u{2190} Back\nto reach Safari extensions.")
-                .font(.caption)
+                Text("This opens SpeedReader settings \u{2014} tap \u{2190} Back\nto reach Safari extensions.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+
+                Button("Done \u{2014} show me how to use it") {
+                    onComplete()
+                }
                 .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-
-            Button("Done \u{2014} show me how to use it") {
-                onComplete()
             }
-            .foregroundStyle(.secondary)
-
-            Spacer()
+            .padding(.vertical, 16)
         }
         .alert("Unable to Open Settings", isPresented: Binding(
             get: { settingsErrorMessage != nil },
