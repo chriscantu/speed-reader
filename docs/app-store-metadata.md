@@ -25,7 +25,7 @@ Tap the SpeedReader icon in Safari's toolbar. The article text is extracted auto
 • Punctuation pacing — periods and commas add natural micro-pauses so content flows like speech
 • Speed control — 100 to 600 words per minute
 • OpenDyslexic font — toggle the dyslexia-friendly font with one tap
-• Light and dark mode — follows your system theme or override manually
+• Paper backgrounds — choose White, Cream, Slate or Black for comfortable reading
 • Keyboard shortcuts — on Mac and iPad: Space to play/pause, arrows to navigate
 • Text selection fallback — select any text on a page and speed read just that
 • Works entirely offline — no data leaves your device
