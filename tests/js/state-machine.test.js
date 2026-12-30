@@ -498,6 +498,123 @@ describe('RSVPStateMachine', () => {
     });
   });
 
+  // Drives playback through play()/tick(), as the overlay does, so the tests cover the
+  // gap between the flash on screen and the flash tick() has already moved on to.
+  describe('contextSentence after pausing playback', () => {
+    const TEXT = 'Ready to start. Here is a longer second sentence. The end comes now.';
+
+    function highlighted(sm) {
+      const ctx = sm.contextSentence();
+      if (ctx.words.length === 0) return '';
+      const { start, end } = ctx.highlightRange ?? { start: ctx.highlightIndex, end: ctx.highlightIndex };
+      return ctx.words.slice(start, end + 1).join(' ');
+    }
+
+    // Plays until the flash with this text is on screen, then pauses.
+    function pauseOn(sm, flash) {
+      sm.play();
+      while (sm.chunkIndex < sm.chunks.length) {
+        const onScreen = sm.chunks[sm.chunkIndex].text;
+        sm.tick();
+        if (onScreen === flash) {
+          sm.pause();
+          return;
+        }
+      }
+      assert.fail('flash never shown: ' + flash);
+    }
+
+    const cases = [
+      { chunkSize: 1, mid: 'longer', last: 'sentence.', end: 'now.' },
+      { chunkSize: 2, mid: 'a longer', last: 'second sentence.', end: 'comes now.' },
+      { chunkSize: 3, mid: 'Here is a', last: 'longer second sentence.', end: 'now.' },
+    ];
+
+    for (const { chunkSize, mid, last, end } of cases) {
+      describe(`with ${chunkSize} words per flash`, () => {
+        function start() {
+          const sm = new RSVPStateMachine();
+          sm.init(TEXT, { chunkSize });
+          return sm;
+        }
+
+        it('highlights the flash on screen mid-sentence', () => {
+          const sm = start();
+          pauseOn(sm, mid);
+          assert.strictEqual(highlighted(sm), mid);
+        });
+
+        it('stays on the sentence when its last word is on screen', () => {
+          const sm = start();
+          pauseOn(sm, last);
+          assert.strictEqual(highlighted(sm), last);
+          assert.strictEqual(sm.contextSentence().words[0], 'Here');
+        });
+
+        it('shows the last sentence with the last flash highlighted at the end', () => {
+          const sm = start();
+          sm.play();
+          while (!sm.tick().done);
+          assert.strictEqual(highlighted(sm), end);
+          assert.strictEqual(sm.contextSentence().words[0], 'The');
+        });
+      });
+    }
+
+    function pausedOnLonger() {
+      const sm = new RSVPStateMachine();
+      sm.init(TEXT);
+      pauseOn(sm, 'longer');
+      return sm;
+    }
+
+    it('leaves the resume position at the next flash', () => {
+      const sm = pausedOnLonger();
+      assert.strictEqual(sm.words[sm.currentIndex].text, 'second');
+    });
+
+    it('follows seekTo after a pause', () => {
+      const sm = pausedOnLonger();
+      sm.seekTo(1);
+      assert.strictEqual(highlighted(sm), 'to');
+    });
+
+    it('follows prevSentence after a pause', () => {
+      const sm = pausedOnLonger();
+      sm.prevSentence();
+      assert.strictEqual(highlighted(sm), 'Here');
+    });
+
+    it('follows nextSentence after a pause', () => {
+      const sm = pausedOnLonger();
+      sm.nextSentence();
+      assert.strictEqual(highlighted(sm), 'The');
+    });
+
+    it('follows the redrawn word when nextSentence has nowhere to go', () => {
+      const sm = new RSVPStateMachine();
+      sm.init(TEXT);
+      pauseOn(sm, 'end');
+      sm.nextSentence();
+      assert.strictEqual(highlighted(sm), 'comes');
+    });
+
+    it('highlights the flash on screen when replaying from the end', () => {
+      const sm = new RSVPStateMachine();
+      sm.init(TEXT);
+      sm.play();
+      while (!sm.tick().done);
+      pauseOn(sm, 'Ready');
+      assert.strictEqual(highlighted(sm), 'Ready');
+    });
+
+    it('forgets the flash on screen when new text is loaded', () => {
+      const sm = pausedOnLonger();
+      sm.init('Fresh words here.');
+      assert.strictEqual(highlighted(sm), 'Fresh');
+    });
+  });
+
 });
 
 describe('chunk mode (chunkSize > 1)', () => {
