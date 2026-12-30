@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.2.0 (2026-12-30)
+
+- Replace the Light and Dark themes with four paper backgrounds: White, Cream, Slate and Black
+- Highlight the word on screen, not the next one, when you pause
+- Show all of the first-run guide on iPhone and iPad
+- Fit the reader on an iPhone in landscape, in a narrow iPad window and on wide pages
+- Make every reader button, including Close, easier to tap
+- Keep emoji and accented letters whole when highlighting
+- Pause after punctuation inside closing quotes
+
 ## v1.1.0 (2026-04-11)
 
 - Add phased onboarding walkthrough: Phase 1 guides enabling the Safari extension, Phase 2 is a 4-step wizard showing how to use SpeedReader in Safari
