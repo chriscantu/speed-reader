@@ -16,6 +16,8 @@
   --sr-accent-soft: #06b6d4;
   --sr-card-radius: 16px;
   --sr-card-padding: 24px;
+  /* Space kept free around the card, both sides together. */
+  --sr-card-margin: 32px;
   --sr-font-family: -apple-system, system-ui, 'Helvetica Neue', sans-serif;
   --sr-word-size: 42px;
   /* Fixed height to prevent layout shift during RSVP playback.
@@ -114,14 +116,20 @@
   border-radius: var(--sr-card-radius);
   padding: var(--sr-card-padding);
   width: 520px;
-  max-width: calc(100vw - 32px);
+  max-width: calc(100vw - var(--sr-card-margin));
   /* A phone in landscape is shorter than the card, so the card scrolls instead of being cut off. */
-  max-height: calc(100% - 32px);
+  max-height: calc(100% - var(--sr-card-margin));
   overflow-y: auto;
   overscroll-behavior: contain;
   box-shadow: var(--sr-shadow);
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* Set by overlay.js while the backdrop covers only the visible area. 100vw above follows the page,
+   which can be wider than that. */
+.sr-backdrop[data-fitted] .sr-card {
+  max-width: calc(100% - var(--sr-card-margin));
 }
 
 .sr-header {

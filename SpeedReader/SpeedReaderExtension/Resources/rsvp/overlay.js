@@ -2,6 +2,9 @@ import { RSVPStateMachine } from './state-machine.js';
 import { FONT_SIZE_DEFAULT, FONT_SIZE_STEP, ALIGNMENT_DEFAULT, PAPER_DEFAULT, clampWpm, clampFontSize, validateAlignment, validatePaper } from './settings-defaults.js';
 import { save, restore, clear } from './reading-position.js';
 
+// Narrowest visible width, in CSS px, that the reader fits itself into. Its controls need about 250.
+const MIN_FITTED_WIDTH_PX = 280;
+
 export class RSVPOverlay {
   constructor() {
     this.state = new RSVPStateMachine();
@@ -17,6 +20,7 @@ export class RSVPOverlay {
     this.shadow = null;
     this.elements = {};
     this._boundKeyHandler = null;
+    this._boundViewportHandler = null;
     this._scrubFromIndex = undefined;
     this._autoSaveTimerId = null;
     this._url = '';
@@ -59,6 +63,7 @@ export class RSVPOverlay {
 
     this._createDOM();
     this._bindEvents();
+    this._followVisibleArea();
     this._renderWord();
     this._updateProgress();
     this._maybeShowTip();
@@ -144,7 +149,44 @@ export class RSVPOverlay {
     }
   }
 
+  // `position: fixed` covers the whole page layout, which is bigger than the screen when a page is
+  // wider than a narrow iPad window. The visual viewport is the part the reader can actually see.
+  _followVisibleArea() {
+    const viewport = window.visualViewport;
+    // Without the API, the stylesheet's `inset: 0` still places the reader.
+    if (!viewport) return;
+
+    this._boundViewportHandler = (event) => {
+      // Zoomed in further than this, the controls would be clipped. Empty values hand placement
+      // back to the stylesheet, where the reader keeps its size and can be panned.
+      const fits = viewport.width >= MIN_FITTED_WIDTH_PX;
+      const px = (value) => (fits ? value + 'px' : '');
+      Object.assign(this.elements.backdrop.style, {
+        left: px(viewport.offsetLeft),
+        top: px(viewport.offsetTop),
+        width: px(viewport.width),
+        height: px(viewport.height),
+        right: fits ? 'auto' : '',
+        bottom: fits ? 'auto' : '',
+      });
+      this.elements.backdrop.toggleAttribute('data-fitted', fits);
+      // A new width can change how far a long word must shrink to fit.
+      if (event?.type === 'resize') this._scaleWordToFit();
+    };
+    this._boundViewportHandler();
+    viewport.addEventListener('resize', this._boundViewportHandler);
+    viewport.addEventListener('scroll', this._boundViewportHandler);
+  }
+
+  _unfollowVisibleArea() {
+    if (!this._boundViewportHandler) return;
+    window.visualViewport.removeEventListener('resize', this._boundViewportHandler);
+    window.visualViewport.removeEventListener('scroll', this._boundViewportHandler);
+    this._boundViewportHandler = null;
+  }
+
   close() {
+    this._unfollowVisibleArea();
     this._stopAutoSave();
     this.pause();
     if (this.host && this.host.parentNode) {

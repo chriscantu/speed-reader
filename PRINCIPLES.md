@@ -26,7 +26,7 @@ A free, accessible RSVP speed reader for the web. Built for neurodivergent reade
 
 ## Code Quality
 
-- **No magic numbers** — Hardcoded values (WPM bounds, default font size, etc.) MUST be defined as named constants in a single location (`SettingsKeys.swift` for Swift, `settings-defaults.js` for JavaScript). Code MUST reference these constants, never inline literals.
+- **No magic numbers** — Hardcoded values MUST be named constants, never inline literals. Settings (WPM bounds, default font size, etc.) and values used by more than one file are defined in a single location: `SettingsKeys.swift` for Swift, `settings-defaults.js` for JavaScript. Any other constant belongs at the top of the one file that uses it.
 - **Flat control flow** — Avoid deeply nested conditionals. Extract helper functions, use early returns, or restructure with guard clauses to keep nesting at two levels or fewer.
 
 ## Conventions
