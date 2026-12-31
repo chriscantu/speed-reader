@@ -78,9 +78,9 @@ SpeedReader is a Safari Web Extension. To test it:
 3. Open any article in Safari (e.g., https://en.wikipedia.org/wiki/Speed_reading)
 4. Tap the puzzle piece icon in Safari's toolbar, then tap SpeedReader
 5. The RSVP overlay will appear and begin playing automatically
-6. Tap anywhere on the overlay to pause/resume. Use the controls to adjust speed, font, and theme.
+6. Tap anywhere on the overlay to pause/resume. Use the controls to adjust speed and text size. Choose the font and paper background in the SpeedReader app.
 
-The companion app provides onboarding instructions and a settings screen. The core functionality is the Safari extension.
+The companion app provides onboarding instructions and a settings screen. The core functionality is the Safari extension. No account or sign-in is needed.
 
 ## Support URL
 
@@ -104,19 +104,16 @@ Required sizes: iPhone 6.7", iPhone 6.1", iPad 13".
 
 ## Age Rating
 
-Expected answers for the App Store Connect questionnaire:
+Answers in the App Store Connect questionnaire, as of 1.3.0:
 
-- Cartoon or Fantasy Violence: None
-- Realistic Violence: None
-- Prolonged Graphic or Sadistic Realistic Violence: None
-- Profanity or Crude Humor: None
-- Mature/Suggestive Themes: None
-- Horror/Fear Themes: None
-- Medical/Treatment Information: None
-- Simulated Gambling: None
-- Sexual Content or Nudity: None
-- Unrestricted Web Access: **Yes** (it's a Safari extension that runs on any web page)
-- Alcohol, Tobacco, or Drug Use: None
-- Gambling with Real Currency: None
+- **Features:** No to every question, including Unrestricted Web Access, Social Media, Shared Location and Advertising
+- **Mature themes:** None for each content type; No to Dating and Relationships
+- **Medical or wellness:** None; No to Health or Wellness Topics
+- **Sexuality or nudity:** None for each
+- **Violence:** None for each, including Guns or Other Weapons
+- **Chance-based activities:** None for Simulated Gambling and Contests; No to Gambling and Loot Boxes
+- **Age category override:** Not Applicable
 
-This should result in a **12+** rating due to unrestricted web access.
+Unrestricted Web Access is **No** because Apple asks whether users can browse the web inside the app. SpeedReader only runs on pages already open in Safari.
+
+The calculated rating is **4+**, with regional equivalents in some countries.
